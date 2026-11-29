@@ -471,6 +471,51 @@ let currentYearIndex = 0;
 
 const playButton = d3.select("#playButton");
 
+// Navigate between years with left/right arrow keys
+document.addEventListener("keydown", function(event) {
+
+    // Only active in the Sankey tab
+    if (!document.getElementById("sankey").classList.contains("active")) {
+        return;
+    }
+
+    // Do not intercept keys when using form controls
+    if (["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(event.target.tagName)) {
+        return;
+    }
+
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+        return;
+    }
+
+    event.preventDefault();
+
+    // Stop automatic playback if running
+    if (playInterval) {
+        clearInterval(playInterval);
+        playInterval = null;
+        playButton.text("Play");
+    }
+
+    const currentIndex = years.indexOf(+yearSelect.property("value"));
+
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+
+    const nextIndex = Math.max(
+        0,
+        Math.min(years.length - 1, currentIndex + direction)
+    );
+
+    if (nextIndex === currentIndex) return;
+
+    currentYearIndex = nextIndex;
+
+    yearSelect.property("value", years[nextIndex]);
+
+    draw(years[nextIndex]);
+});
+
+
 playButton.on("click", () => {
   if (playInterval) {
     // Stoppen, wenn schon läuft
