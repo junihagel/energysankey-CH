@@ -5,13 +5,32 @@ const tabs = document.querySelectorAll('.tab');
 const contents = document.querySelectorAll('.tab-content');
 
 tabs.forEach(tab => {
-  tab.addEventListener('click', () => {
-    tabs.forEach(t => t.classList.remove('active'));
-    contents.forEach(c => c.classList.remove('active'));
 
-    tab.classList.add('active');
-    document.getElementById(tab.dataset.tab).classList.add('active');
-  });
+    tab.addEventListener('click', () => {
+
+        tabs.forEach(t => t.classList.remove('active'));
+        contents.forEach(c => c.classList.remove('active'));
+
+        tab.classList.add('active');
+
+        document.getElementById(tab.dataset.tab)
+            .classList.add('active');
+
+        // Wait until the selected tab is visible
+        requestAnimationFrame(() => {
+
+            if (tab.dataset.tab === "sankey") {
+                fitGraphToWindow("sankeyChart");
+            }
+
+            if (tab.dataset.tab === "lines") {
+                fitGraphToWindow("lineChart");
+            }
+
+        });
+
+    });
+
 });
 
 
@@ -138,6 +157,78 @@ d3.select("#showValuesCheckbox")
 // here starts the block that draws the sankey inside the viewbox
 const WIDTH = 1200;
 const HEIGHT = 720;
+
+/* =========================================================
+   RESPONSIVE GRAPH HEIGHT
+   ========================================================= */
+/*
+function updateGraphMaxHeight() {
+
+    // Available browser height
+    const availableHeight = window.innerHeight;
+
+    // Reserve space for header, tabs, controls and footer
+    const reservedHeight = 250;
+
+    // Small additional safety margin
+    const safetyMargin = 20;
+
+    const maxHeight = Math.max(
+        250,
+        availableHeight - reservedHeight - safetyMargin
+    );
+
+    document.documentElement.style.setProperty(
+        "--graph-max-height",
+        `${maxHeight}px`
+    );
+}
+
+updateGraphMaxHeight();
+
+window.addEventListener("resize", updateGraphMaxHeight);
+
+*/
+/* =========================================================
+   FIT GRAPH INTO AVAILABLE WINDOW
+   ========================================================= */
+
+function fitGraphToWindow(svgId) {
+
+    const svgElement = document.getElementById(svgId);
+    if (!svgElement || svgElement.getClientRects().length === 0) return;
+
+    // Original SVG dimensions
+    const originalWidth = WIDTH;
+    const originalHeight = HEIGHT;
+
+    // Available width of the actual page content
+    const availableWidth = svgElement.parentElement.clientWidth;
+
+    // Available height from graph position to bottom of viewport
+    const graphTop = svgElement.getBoundingClientRect().top;
+
+    // Use all remaining visible browser height.
+    // Footer is deliberately not considered.
+    const availableHeight = window.innerHeight - graphTop - 10;
+
+    if (availableWidth <= 0 || availableHeight <= 0) return;
+
+    // Fit while preserving aspect ratio
+    const scale = Math.min(
+        availableWidth / originalWidth,
+        availableHeight / originalHeight
+    );
+
+    // Set displayed dimensions
+    svgElement.style.width = `${originalWidth * scale}px`;
+    svgElement.style.height = `${originalHeight * scale}px`;
+
+    svgElement.style.maxWidth = "none";
+    svgElement.style.maxHeight = "none";
+    svgElement.style.margin = "0";
+}
+
 
 svg
   .attr("viewBox", `0 0 ${WIDTH} ${HEIGHT}`)
@@ -321,6 +412,11 @@ function draw(year) {
     .attr("dominant-baseline", "ideographic")
     .text("(c) by Michel Haller");
 
+  // Fit Sankey graph into available browser window
+  requestAnimationFrame(() => {
+      fitGraphToWindow("sankeyChart");
+  });
+
 }
 
 function applyNetImportExport(links) {
@@ -488,7 +584,7 @@ const line = d3.line()
 	d3.selectAll(".x-axis-label, .y-axis-label")
 	  .style("font-size", "18px");
 
-// call upateChart when stackedline checkbox changes value
+// call updateChart when stackedline checkbox changes value
 let stackedMode = false;
 
 
@@ -615,6 +711,11 @@ function updateChart() {
 
   d3.selectAll(".x-axis text, .y-axis text")
     .style("font-size", "18px");
+
+  // Fit line chart into available browser window
+  requestAnimationFrame(() => {
+    fitGraphToWindow("lineChart");
+  });
 }
 
 
