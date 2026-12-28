@@ -16,14 +16,6 @@
   	<!-- ausgelagertes CSS -->
   	<link rel="stylesheet" href="css/styles.css">
 	
-	<!-- d3 for sankey -->
-	<script src="https://d3js.org/d3.v7.min.js"></script>
-	<script src="https://unpkg.com/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
-	 
-	 <!-- Chart.js for line plots -->
-	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-	<script src="https://cdn.jsdelivr.net/npm/canvg/dist/browser/canvg.min.js"></script>
-	
 	<!-- Track Website use by sitesights -->
 	<script defer src="https://app-static.sitesights.io/client.min.js?v=1" data-website-uid="9Dm5N0dey0mx0F6zh0NmfQ"></script>
 	<script defer type="module">
@@ -34,209 +26,59 @@
 	</script>
 </head>
 
-<body>
+<body class="home">
 
 	<header>
 		<h1>Swiss Energy Flows – Interactive Sankey Diagram</h1>
-		<p class="intro">Explore how energy flows through Switzerland's energy system.
-			This interactive visualization shows the production, transformation, imports and consumption
-			of energy over time, from electricity and heating to transport and other energy uses.
+		<p class="intro">Explore how energy flows through Switzerland's energy system:
+			production, transformation, imports and consumption over time,
+			from electricity and heating to transport and other energy uses.
 		</p>
-		<p class="intro">
-		  Select a year to explore the energy balance, or use the play function
-		  to follow changes over time. Hover over the Sankey flows to inspect
-		  individual energy quantities, and switch to the time-series charts
-		  to examine long-term trends.
+		<p class="intro">Select a year or use the play function to follow changes over time.
+			Hover over the Sankey flows to inspect individual energy quantities,
+			and use the line plots to examine long-term trends.
 		</p>
 	</header>
 
 	<main>
-		<!-- Tabs -->
-		<div class="tabs">
-		  <div class="tab active" data-tab="sankey">Sankey Diagram</div>
-		  <div class="tab" data-tab="lines">Line Plots</div>
+		<p>Click on one of the charts to get to the respective visualizations.</p>
+
+		<div class="cards">
+			<a class="card" href="explorer.html#sankey">
+				<img src="img/preview-sankey.svg" width="1200" height="720" alt="Preview of the Sankey diagram of Swiss energy flows in 2025">
+				<h2>Sankey Diagram</h2>
+				<p>See where Switzerland's energy comes from and where it goes, year by year.</p>
+			</a>
+			<a class="card" href="explorer.html#lines">
+				<img src="img/preview-lines.svg" width="1200" height="720" alt="Preview of the line plots of Swiss energy flows since 2000">
+				<h2>Line Plots</h2>
+				<p>Compare how individual energy flows have developed since 2000.</p>
+			</a>
 		</div>
 
-		
-		<!-- Sankey tab content -->
-		<div id="sankey" class="tab-content active">
+		<section>
+			<h2>Significant changes from 2000 to 2025</h2>
+			<!-- Values from js/data.js: OilToBoilers, SolarToElectricity, HPToHeat (first and last year) -->
+			<ul class="facts">
+				<li>The consumption of heating oil has been reduced from <strong>57.9 TWh</strong> to <strong>22.4 TWh</strong> (energy content of the oil).</li>
+				<li>The production of electricity from solar energy (PV) has increased from <strong>0.01 TWh</strong> to <strong>7.95 TWh</strong>.</li>
+				<li>Heat supplied by heat pumps has increased from <strong>1.8 TWh</strong> to <strong>10.4 TWh</strong>.</li>
+			</ul>
+		</section>
 
-			<div class="controls">
-			  	<label>
-					Year:
-					<select id="yearSelect"></select>
-			  	</label>
-
-			  	<button id="playButton" style="margin-right: 20px;">Play all years</button>
-				<label style="display: inline-block; margin-right: 20px;">
-					<input type="checkbox" id="showValuesCheckbox">
-						Show values
-				</label>
-		
-				<label style="display: inline-block;">
-					<input type="checkbox" id="netImportExport">
-						Net import/export
-				</label>
-			</div>
-
-
-
-			<div id="tooltip"></div>
-
-
-
-			<svg id="sankeyChart" width="1200" height="720">
-			</svg>
-			
-			<div style="margin-top:10px; margin-bottom:0px">
-				<button id="saveSankeySVG">Save Chart as SVG</button>
-			</div>
-			<div>
-				 Data sources:
-				<a href="https://www.bfe.admin.ch/bfe/en/home/supply/statistics-and-geodata/energy-statistics/overall-energy-statistics.html" target="_blank">Overall Energy Statistics of Switzerland, SFOE</a>; 
-				<a href="https://www.bfe.admin.ch/bfe/en/home/supply/statistics-and-geodata/energy-statistics/analysis-of-energy-consumption-by-specific-use.html" target="_blank">Analysis of Energy Consumption by Specific Use, Prognos AG for SFOE</a>
-			</div>
-			
-		</div>
-
-		<!-- Line plot tab content -->
-		<div id="lines" class="tab-content" >
-		
-			<div class = "controls">
-				<label>
-				  <input type="checkbox" id="stackedCheckbox">
-				  Stacked line plot
-				</label>
-			</div>
-
-			<div class="controls accordion-controls">
-
-			  <div class="group">
-				<button class="group-title">Fuels → Boilers</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="OilToBoilers" checked> Oil → Boilers</label><br>
-				  <label><input type="checkbox" value="NaturalGasToBoilers" checked> Natural Gas → Boilers</label><br>
-				  <label><input type="checkbox" value="NaturalGasToCHP"> Natural Gas → CHP</label><br>
-				  <label><input type="checkbox" value="WoodToBoilers"> Wood → Boilers</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Waste</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="WasteToKVA"> Waste → KVA</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Ambient / Solar Thermal</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="AmbientToHeatPumps"> Ambient → Heat Pumps</label><br>
-				  <label><input type="checkbox" value="SolarThermalToHeat"> Solar Thermal → Heat</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">KVA & District Heat</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="KVAToDistrictHeat"> KVA → District Heat</label><br>
-				  <label><input type="checkbox" value="KVAToElectricity"> KVA → Electricity</label><br>
-				  <label><input type="checkbox" value="KVAToLoss"> KVA → Loss</label><br>
-				  <label><input type="checkbox" value="WoodToDistrictHeat"> Wood → District Heat</label><br>
-				  <label><input type="checkbox" value="HPTtoDistrictHeat"> Heat Pump → Distr. Heat</label><br>
-				  <label><input type="checkbox" value="GasToDistrictHeat"> Gas → District Heat</label><br>
-				  <label><input type="checkbox" value="PowerPlantToDistrictHeat"> Power Plant → Distr. Heat</label><br>
-				  <label><input type="checkbox" value="DistrictHeatToHeat"> District Heat → Heat</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Electricity Generation</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="HydroRiverToElectricity"> Hydro River → Electricity</label><br>
-				  <label><input type="checkbox" value="HydroDamsToElectricity"> Hydro Dams → Electricity</label><br>
-				  <label><input type="checkbox" value="UraniumToPowerPlant"> Uranium → Power Plant</label><br>
-				  <label><input type="checkbox" value="PowerPlantToElectricity"> Power Plant → Electricity</label><br>
-				  <label><input type="checkbox" value="PowerPlantToLoss"> Power Plant → Loss</label><br>
-				  <label><input type="checkbox" value="WindToElectricity"> Wind → Electricity</label><br>
-				  <label><input type="checkbox" value="SolarToElectricity"> Photovoltaic → Electricity</label><br>
-				  <label><input type="checkbox" value="ImportToElectricity"> Import → Electricity</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Mobility</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="GasolineToMobility"> Gasoline → Mobility</label><br>
-				  <label><input type="checkbox" value="DieselToMobility"> Diesel → Mobility</label><br>
-				  <label><input type="checkbox" value="JetToMobility"> Jet → Mobility</label><br>
-				  <label><input type="checkbox" value="MobilityToRoad"> Mobility → Road</label><br>
-				  <label><input type="checkbox" value="MobilityToRail"> Mobility → Rail</label><br>
-				  <label><input type="checkbox" value="MobilityToAviation"> Mobility → Aviation</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Conversions</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="BoilersToHeat"> Boilers → Heat</label><br>
-				  <label><input type="checkbox" value="CHPToHeat"> CHP → Heat</label><br>
-				  <label><input type="checkbox" value="HPToHeat"> HP → Heat</label><br>
-				  <label><input type="checkbox" value="CHPToElectricity"> CHP → Electricity</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Heat Outputs</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="HeatToSpace"> Heat → Space</label><br>
-				  <label><input type="checkbox" value="HeatToWater"> Heat → Water</label><br>
-				  <label><input type="checkbox" value="HeatToIndHeat"> Heat → Industrial Heat</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Electricity Usage</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="ElectricityToHouseholds"> Electricity → Households</label><br>
-				  <label><input type="checkbox" value="ElectricityToIndustry"> Electricity → Industry</label><br>
-				  <label><input type="checkbox" value="ElectricityToServices"> Electricity → Services</label><br>
-				  <label><input type="checkbox" value="ElectricityToLoss"> Electricity → Loss</label><br>
-				  <label><input type="checkbox" value="ElectricityToHP"> Electricity → Heat Pumps</label><br>
-				  <label><input type="checkbox" value="ElectricityToHeat"> Electricity → Heat</label><br>
-				  <label><input type="checkbox" value="ElectricityToMobility"> Electricity → Mobility</label><br>
-				  <label><input type="checkbox" value="ElectricityToExport"> Electricity → Export</label>
-				</div>
-			  </div>
-
-			</div>
-
-
-
-			<svg id="lineChart" ></svg>
-			  
-			<div style="margin-top:10px; margin-bottom:0px">
-				<button id="saveSVG">Save Chart as SVG</button>
-			</div>
-			<div class="data-info">
-				<h2>Data Sources and Methodology</h2>
-				<p>
-					The visualization is based on official Swiss energy statistics
-					and supplementary analyses of energy consumption by specific use.
-				</p>
-				<p>
-					<strong>Data sources:</strong>
-					<a href="https://www.bfe.admin.ch/bfe/en/home/supply/statistics-and-geodata/energy-statistics/overall-energy-statistics.html"
-					   target="_blank" rel="noopener noreferrer">
-						Overall Energy Statistics of Switzerland, SFOE
-					</a>;
-					<a href="https://www.bfe.admin.ch/bfe/en/home/supply/statistics-and-geodata/energy-statistics/analysis-of-energy-consumption-by-specific-use.html"
-					   target="_blank" rel="noopener noreferrer">
-						Analysis of Energy Consumption by Specific Use, Prognos AG for SFOE
-					</a>
-				</p>
-			</div>
-		  
+		<div class="data-info">
+			<h2>Data Sources and Methodology</h2>
+			<p>
+				The visualization is based on official Swiss energy statistics
+				and supplementary analyses of energy consumption by specific use.
+			</p>
+			<p>
+				<strong>Data sources:</strong>
+				<a href="https://www.bfe.admin.ch/bfe/en/home/supply/statistics-and-geodata/energy-statistics/overall-energy-statistics.html"
+				   target="_blank" rel="noopener noreferrer">Overall Energy Statistics of Switzerland, SFOE</a>;
+				<a href="https://www.bfe.admin.ch/bfe/en/home/supply/statistics-and-geodata/energy-statistics/analysis-of-energy-consumption-by-specific-use.html"
+				   target="_blank" rel="noopener noreferrer">Analysis of Energy Consumption by Specific Use, Prognos AG for SFOE</a>
+			</p>
 		</div>
 
 	</main>
@@ -247,18 +89,6 @@
 			© 2025 Michel Haller | <a href="privacy.html">Privacy Policy</a> I <a href="disclaimer.html">Disclaimer</a>
 		</div>
 	</footer>
- 
-	<script src="./js/data.js"></script>
-	<script src="./js/code.js"></script>
 
 </body>
 </html>
-
-
-
-
-
-
-
-
-

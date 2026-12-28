@@ -4,34 +4,27 @@
 const tabs = document.querySelectorAll('.tab');
 const contents = document.querySelectorAll('.tab-content');
 
+function activateTab(name) {
+
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+    contents.forEach(c => c.classList.toggle('active', c.id === name));
+
+    fitVisibleGraph();
+}
+
+// explorer.html#sankey and explorer.html#lines open the matching tab
+function activateTabFromHash() {
+    activateTab(window.location.hash === "#lines" ? "lines" : "sankey");
+}
+
 tabs.forEach(tab => {
-
     tab.addEventListener('click', () => {
-
-        tabs.forEach(t => t.classList.remove('active'));
-        contents.forEach(c => c.classList.remove('active'));
-
-        tab.classList.add('active');
-
-        document.getElementById(tab.dataset.tab)
-            .classList.add('active');
-
-        // Wait until the selected tab is visible
-        requestAnimationFrame(() => {
-
-            if (tab.dataset.tab === "sankey") {
-                fitGraphToWindow("sankeyChart");
-            }
-
-            if (tab.dataset.tab === "lines") {
-                fitGraphToWindow("lineChart");
-            }
-
-        });
-
+        history.replaceState(null, "", `#${tab.dataset.tab}`);
+        activateTab(tab.dataset.tab);
     });
-
 });
+
+window.addEventListener("hashchange", activateTabFromHash);
 
 
 /* =========================================================
@@ -161,34 +154,14 @@ const HEIGHT = 720;
 /* =========================================================
    RESPONSIVE GRAPH HEIGHT
    ========================================================= */
-/*
-function updateGraphMaxHeight() {
-
-    // Available browser height
-    const availableHeight = window.innerHeight;
-
-    // Reserve space for header, tabs, controls and footer
-    const reservedHeight = 250;
-
-    // Small additional safety margin
-    const safetyMargin = 20;
-
-    const maxHeight = Math.max(
-        250,
-        availableHeight - reservedHeight - safetyMargin
-    );
-
-    document.documentElement.style.setProperty(
-        "--graph-max-height",
-        `${maxHeight}px`
-    );
+// Hidden graphs are skipped by fitGraphToWindow
+function fitVisibleGraph() {
+    fitGraphToWindow("sankeyChart");
+    fitGraphToWindow("lineChart");
 }
 
-updateGraphMaxHeight();
+window.addEventListener("resize", fitVisibleGraph);
 
-window.addEventListener("resize", updateGraphMaxHeight);
-
-*/
 /* =========================================================
    FIT GRAPH INTO AVAILABLE WINDOW
    ========================================================= */
@@ -206,11 +179,14 @@ function fitGraphToWindow(svgId) {
     const availableWidth = svgElement.parentElement.clientWidth;
 
     // Available height from graph position to bottom of viewport
-    const graphTop = svgElement.getBoundingClientRect().top;
+    // (measured from the top of the page, so the scroll position does not matter)
+    const graphTop = svgElement.getBoundingClientRect().top + window.scrollY;
 
     // Use all remaining visible browser height.
     // Footer is deliberately not considered.
-    const availableHeight = window.innerHeight - graphTop - 10;
+    // The line chart keeps a minimum height when many flow groups are open.
+    const minHeight = svgId === "lineChart" ? 300 : 0;
+    const availableHeight = Math.max(minHeight, window.innerHeight - graphTop - 10);
 
     if (availableWidth <= 0 || availableHeight <= 0) return;
 
@@ -938,6 +914,9 @@ document.getElementById("saveSankeySVG").addEventListener("click", function() {
   document.querySelectorAll('.group-title').forEach(title => {
     title.addEventListener('click', () => {
       title.parentElement.classList.toggle('active');
+      fitGraphToWindow("lineChart");
     });
   });
 
+// Open the tab given in the address once everything is set up
+activateTabFromHash();
