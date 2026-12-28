@@ -1,14 +1,20 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 	<meta charset="utf-8">
-	<title>Sankey – Energiesystem Schweiz</title>
-	
+	<title>Swiss Energy Flows 2000 until recent | Interactive Energy Sankey</title>
+
+	<meta name="description" content="Explore Switzerland's energy system from 2000 to 2025. Interactive Sankey diagrams showing energy production, consumption, electricity, heating, mobility and imports.">
+	<meta property="og:title" content="Swiss Energy Flows | Interactive Energy Sankey">
+	<meta property="og:description" content="Explore Switzerland's energy system through interactive Sankey diagrams and time-series charts. Discover energy production, consumption, electricity, heating, mobility and imports over time.">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://www.energysankey.ch/">
+	<meta name="author" content="Michel Haller">
 	<!-- Responsive width ... -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  	<meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <!-- ausgelagertes CSS -->
-  <link rel="stylesheet" href="css/styles.css">
+  	<!-- ausgelagertes CSS -->
+  	<link rel="stylesheet" href="css/styles.css">
 	
 	<!-- d3 for sankey -->
 	<script src="https://d3js.org/d3.v7.min.js"></script>
@@ -31,7 +37,17 @@
 <body>
 
 	<header>
-		<h1>Energy Flows and Sankey Switzerland</h1>
+		<h1>Swiss Energy Flows – Interactive Sankey Diagram</h1>
+		<p class="intro">Explore how energy flows through Switzerland's energy system.
+			This interactive visualization shows the production, transformation, imports and consumption
+			of energy over time, from electricity and heating to transport and other energy uses.
+		</p>
+		<p class="intro">
+		  Select a year to explore the energy balance, or use the play function
+		  to follow changes over time. Hover over the Sankey flows to inspect
+		  individual energy quantities, and switch to the time-series charts
+		  to examine long-term trends.
+		</p>
 	</header>
 
 	<main>
