@@ -13,6 +13,9 @@
 	<!-- Responsive width ... -->
   	<meta name="viewport" content="width=device-width, initial-scale=1.0">
   
+	<link rel="alternate" hreflang="en" href="https://www.energysankey.ch/">
+	<link rel="alternate" hreflang="de" href="https://www.energysankey.ch/de/">
+	<link rel="alternate" hreflang="x-default" href="https://www.energysankey.ch/">
   	<!-- ausgelagertes CSS -->
   	<link rel="stylesheet" href="css/styles.css">
 	
@@ -29,6 +32,7 @@
 <body class="home">
 
 	<header>
+		<nav class="lang-switch" aria-label="Language"></nav>
 		<h1>Swiss Energy Flows – Interactive Sankey Diagram</h1>
 		<p class="intro">Explore how energy flows through Switzerland's energy system:
 			production, transformation, imports and consumption over time,
@@ -74,9 +78,9 @@
 			</p>
 			<p>
 				<strong>Data sources:</strong>
-				<a href="https://www.bfe.admin.ch/bfe/en/home/supply/statistics-and-geodata/energy-statistics/overall-energy-statistics.html"
+				<a href="https://www.bfe.admin.ch/en/overallstatistics"
 				   target="_blank" rel="noopener noreferrer">Overall Energy Statistics of Switzerland, SFOE</a>;
-				<a href="https://www.bfe.admin.ch/bfe/en/home/supply/statistics-and-geodata/energy-statistics/analysis-of-energy-consumption-by-specific-use.html"
+				<a href="https://www.bfe.admin.ch/en/energy-consumption-by-specific-use"
 				   target="_blank" rel="noopener noreferrer">Analysis of Energy Consumption by Specific Use, Prognos AG for SFOE</a>
 			</p>
 		</div>
@@ -86,9 +90,11 @@
 	<footer>
 
 		<div>
-			© 2025 Michel Haller | <a href="privacy.html">Privacy Policy</a> I <a href="disclaimer.html">Disclaimer</a>
+			© 2026 Michel Haller | <a href="privacy.html">Privacy Policy</a> | <a href="disclaimer.html">Disclaimer</a>
 		</div>
 	</footer>
+
+	<script src="js/lang.js"></script>
 
 </body>
 </html>

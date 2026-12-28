@@ -13,6 +13,9 @@
 	<!-- Responsive width ... -->
   	<meta name="viewport" content="width=device-width, initial-scale=1.0">
   
+	<link rel="alternate" hreflang="en" href="https://www.energysankey.ch/explorer.html">
+	<link rel="alternate" hreflang="de" href="https://www.energysankey.ch/de/explorer.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.energysankey.ch/explorer.html">
   	<!-- ausgelagertes CSS -->
   	<link rel="stylesheet" href="css/styles.css">
 	
@@ -43,6 +46,7 @@
 		  <div class="tab active" data-tab="sankey">Sankey Diagram</div>
 		  <div class="tab" data-tab="lines">Line Plots</div>
 		</div>
+		<nav class="lang-switch" aria-label="Language"></nav>
 	</header>
 
 	<main>
@@ -92,109 +96,8 @@
 				</label>
 			</div>
 
-			<div class="controls accordion-controls">
-
-			  <div class="group">
-				<button class="group-title">Fuels → Boilers</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="OilToBoilers" checked> Oil → Boilers</label><br>
-				  <label><input type="checkbox" value="NaturalGasToBoilers" checked> Natural Gas → Boilers</label><br>
-				  <label><input type="checkbox" value="NaturalGasToCHP"> Natural Gas → CHP</label><br>
-				  <label><input type="checkbox" value="WoodToBoilers"> Wood → Boilers</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Waste</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="WasteToKVA"> Waste → KVA</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Ambient / Solar Thermal</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="AmbientToHeatPumps"> Ambient → Heat Pumps</label><br>
-				  <label><input type="checkbox" value="SolarThermalToHeat"> Solar Thermal → Heat</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">KVA & District Heat</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="KVAToDistrictHeat"> KVA → District Heat</label><br>
-				  <label><input type="checkbox" value="KVAToElectricity"> KVA → Electricity</label><br>
-				  <label><input type="checkbox" value="KVAToLoss"> KVA → Loss</label><br>
-				  <label><input type="checkbox" value="WoodToDistrictHeat"> Wood → District Heat</label><br>
-				  <label><input type="checkbox" value="HPTtoDistrictHeat"> Heat Pump → Distr. Heat</label><br>
-				  <label><input type="checkbox" value="GasToDistrictHeat"> Gas → District Heat</label><br>
-				  <label><input type="checkbox" value="PowerPlantToDistrictHeat"> Power Plant → Distr. Heat</label><br>
-				  <label><input type="checkbox" value="DistrictHeatToHeat"> District Heat → Heat</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Electricity Generation</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="HydroRiverToElectricity"> Hydro River → Electricity</label><br>
-				  <label><input type="checkbox" value="HydroDamsToElectricity"> Hydro Dams → Electricity</label><br>
-				  <label><input type="checkbox" value="UraniumToPowerPlant"> Uranium → Power Plant</label><br>
-				  <label><input type="checkbox" value="PowerPlantToElectricity"> Power Plant → Electricity</label><br>
-				  <label><input type="checkbox" value="PowerPlantToLoss"> Power Plant → Loss</label><br>
-				  <label><input type="checkbox" value="WindToElectricity"> Wind → Electricity</label><br>
-				  <label><input type="checkbox" value="SolarToElectricity"> Photovoltaic → Electricity</label><br>
-				  <label><input type="checkbox" value="ImportToElectricity"> Import → Electricity</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Mobility</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="GasolineToMobility"> Gasoline → Mobility</label><br>
-				  <label><input type="checkbox" value="DieselToMobility"> Diesel → Mobility</label><br>
-				  <label><input type="checkbox" value="JetToMobility"> Jet → Mobility</label><br>
-				  <label><input type="checkbox" value="MobilityToRoad"> Mobility → Road</label><br>
-				  <label><input type="checkbox" value="MobilityToRail"> Mobility → Rail</label><br>
-				  <label><input type="checkbox" value="MobilityToAviation"> Mobility → Aviation</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Conversions</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="BoilersToHeat"> Boilers → Heat</label><br>
-				  <label><input type="checkbox" value="CHPToHeat"> CHP → Heat</label><br>
-				  <label><input type="checkbox" value="HPToHeat"> HP → Heat</label><br>
-				  <label><input type="checkbox" value="CHPToElectricity"> CHP → Electricity</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Heat Outputs</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="HeatToSpace"> Heat → Space</label><br>
-				  <label><input type="checkbox" value="HeatToWater"> Heat → Water</label><br>
-				  <label><input type="checkbox" value="HeatToIndHeat"> Heat → Industrial Heat</label>
-				</div>
-			  </div>
-
-			  <div class="group">
-				<button class="group-title">Electricity Usage</button>
-				<div class="group-content">
-				  <label><input type="checkbox" value="ElectricityToHouseholds"> Electricity → Households</label><br>
-				  <label><input type="checkbox" value="ElectricityToIndustry"> Electricity → Industry</label><br>
-				  <label><input type="checkbox" value="ElectricityToServices"> Electricity → Services</label><br>
-				  <label><input type="checkbox" value="ElectricityToLoss"> Electricity → Loss</label><br>
-				  <label><input type="checkbox" value="ElectricityToHP"> Electricity → Heat Pumps</label><br>
-				  <label><input type="checkbox" value="ElectricityToHeat"> Electricity → Heat</label><br>
-				  <label><input type="checkbox" value="ElectricityToMobility"> Electricity → Mobility</label><br>
-				  <label><input type="checkbox" value="ElectricityToExport"> Electricity → Export</label>
-				</div>
-			  </div>
-
-			</div>
-
-
+			<!-- Filled by js/code.js from linkGroups in js/data.js -->
+			<div id="linkGroups" class="controls accordion-controls"></div>
 
 			<svg id="lineChart" ></svg>
 			  
@@ -213,9 +116,9 @@
 			</p>
 			<p>
 				<strong>Data sources:</strong>
-				<a href="https://www.bfe.admin.ch/bfe/en/home/supply/statistics-and-geodata/energy-statistics/overall-energy-statistics.html"
+				<a href="https://www.bfe.admin.ch/en/overallstatistics"
 				   target="_blank" rel="noopener noreferrer">Overall Energy Statistics of Switzerland, SFOE</a>;
-				<a href="https://www.bfe.admin.ch/bfe/en/home/supply/statistics-and-geodata/energy-statistics/analysis-of-energy-consumption-by-specific-use.html"
+				<a href="https://www.bfe.admin.ch/en/energy-consumption-by-specific-use"
 				   target="_blank" rel="noopener noreferrer">Analysis of Energy Consumption by Specific Use, Prognos AG for SFOE</a>
 			</p>
 		</div>
@@ -225,10 +128,11 @@
 	<footer>
 
 		<div>
-			© 2025 Michel Haller | <a href="privacy.html">Privacy Policy</a> I <a href="disclaimer.html">Disclaimer</a>
+			© 2026 Michel Haller | <a href="privacy.html">Privacy Policy</a> | <a href="disclaimer.html">Disclaimer</a>
 		</div>
 	</footer>
  
+	<script src="./js/lang.js"></script>
 	<script src="./js/data.js"></script>
 	<script src="./js/code.js"></script>
 

@@ -231,9 +231,10 @@
 
 .group.active .group-content {
   display: block;
-  
+}
 
-
+.group-content label {
+  display: block;
 }
 
 
@@ -399,6 +400,7 @@
 }
 
 .home > footer a,
+.home > main > p a,
 .data-info a {
   color: #007a6f;
 }
@@ -409,6 +411,7 @@
 }
 
 .home section h2,
+.home > main > h2,
 .home .card h2 {
   font-size: 20px;
 }
@@ -501,4 +504,39 @@
   .home h1 {
     font-size: 24px;
   }
+}
+
+/* =========================================================
+   Sprachwahl (js/lang.js)
+   ========================================================= */
+.lang-switch {
+  display: flex;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lang-switch a {
+  padding: 1px 7px;
+  border-radius: 6px;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.lang-switch a:hover {
+  text-decoration: underline;
+}
+
+.lang-switch a[aria-current] {
+  background-color: #ffffff;
+  color: #007a6f;
+}
+
+.home .lang-switch {
+  float: right;
+  margin-left: 16px;
+}
+
+.topbar .lang-switch {
+  margin-left: auto;
 }

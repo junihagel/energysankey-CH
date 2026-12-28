@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<title>Energieflüsse der Schweiz seit 2000 | Interaktives Sankey-Diagramm</title>
+
+	<meta name="description" content="Das Energiesystem der Schweiz von 2000 bis 2025: interaktive Sankey-Diagramme zu Energieerzeugung, Verbrauch, Elektrizität, Wärme, Mobilität und Importen.">
+	<meta property="og:title" content="Energieflüsse der Schweiz | Interaktives Sankey-Diagramm">
+	<meta property="og:description" content="Das Energiesystem der Schweiz in interaktiven Sankey-Diagrammen und Zeitreihen: Erzeugung, Verbrauch, Elektrizität, Wärme, Mobilität und Importe im Lauf der Zeit.">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://www.energysankey.ch/de/">
+	<meta name="author" content="Michel Haller">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="alternate" hreflang="en" href="https://www.energysankey.ch/">
+	<link rel="alternate" hreflang="de" href="https://www.energysankey.ch/de/">
+	<link rel="alternate" hreflang="x-default" href="https://www.energysankey.ch/">
+	<link rel="stylesheet" href="../css/styles.css">
+
+	<!-- Track Website use by sitesights -->
+	<script defer src="https://app-static.sitesights.io/client.min.js?v=1" data-website-uid="9Dm5N0dey0mx0F6zh0NmfQ"></script>
+	<script defer type="module">
+		MDAL.pageView({
+		"Absolute": null,
+		"ClientId": null
+		});
+	</script>
+</head>
+
+<body class="home">
+
+	<header>
+		<nav class="lang-switch" aria-label="Sprache"></nav>
+		<h1>Energieflüsse der Schweiz – Interaktives Sankey-Diagramm</h1>
+		<p class="intro">Entdecke, wie die Energie durch das Energiesystem der Schweiz fliesst:
+			Erzeugung, Umwandlung, Importe und Verbrauch im Lauf der Zeit,
+			von Elektrizität und Wärme bis zu Verkehr und weiteren Anwendungen.
+		</p>
+		<p class="intro">Wähle ein Jahr oder nutze die Abspielfunktion, um die Veränderungen zu verfolgen.
+			Fahre mit der Maus über die Flüsse im Sankey-Diagramm, um einzelne Energiemengen zu sehen,
+			und nutze die Liniendiagramme, um langfristige Entwicklungen zu untersuchen.
+		</p>
+	</header>
+
+	<main>
+		<p>Klicke auf eines der Diagramme, um zur jeweiligen Visualisierung zu gelangen.</p>
+
+		<div class="cards">
+			<a class="card" href="explorer.html#sankey">
+				<img src="../img/preview-sankey-de.svg" width="1200" height="720" alt="Vorschau des Sankey-Diagramms der Schweizer Energieflüsse 2025">
+				<h2>Sankey-Diagramm</h2>
+				<p>Verfolge Jahr für Jahr, woher die Energie der Schweiz kommt und wohin sie fliesst.</p>
+			</a>
+			<a class="card" href="explorer.html#lines">
+				<img src="../img/preview-lines-de.svg" width="1200" height="720" alt="Vorschau der Liniendiagramme der Schweizer Energieflüsse seit 2000">
+				<h2>Liniendiagramme</h2>
+				<p>Vergleiche, wie sich einzelne Energieflüsse seit 2000 entwickelt haben.</p>
+			</a>
+		</div>
+
+		<section>
+			<h2>Wesentliche Veränderungen von 2000 bis 2025</h2>
+			<!-- Values from js/data.js: OilToBoilers, SolarToElectricity, HPToHeat (first and last year) -->
+			<ul class="facts">
+				<li>Der Verbrauch von Heizöl ist von <strong>57.9 TWh</strong> auf <strong>22.4 TWh</strong> gesunken (Energieinhalt des Öls).</li>
+				<li>Die Stromproduktion aus Sonnenenergie (PV) ist von <strong>0.01 TWh</strong> auf <strong>7.95 TWh</strong> gestiegen.</li>
+				<li>Die von Wärmepumpen gelieferte Wärme ist von <strong>1.8 TWh</strong> auf <strong>10.4 TWh</strong> gestiegen.</li>
+			</ul>
+		</section>
+
+		<div class="data-info">
+			<h2>Datenquellen und Methodik</h2>
+			<p>
+				Die Visualisierung basiert auf offiziellen Schweizer Energiestatistiken
+				und ergänzenden Analysen des Energieverbrauchs nach Verwendungszwecken.
+			</p>
+			<p>
+				<strong>Datenquellen:</strong>
+				<a href="https://www.bfe.admin.ch/de/gesamtenergiestatistik"
+				   target="_blank" rel="noopener noreferrer">Schweizerische Gesamtenergiestatistik, BFE</a>;
+				<a href="https://www.bfe.admin.ch/de/energieverbrauch-nach-verwendungszweck"
+				   target="_blank" rel="noopener noreferrer">Analyse des Energieverbrauchs nach Verwendungszwecken, Prognos AG im Auftrag des BFE</a>
+			</p>
+		</div>
+
+	</main>
+
+	<footer>
+
+		<div>
+			© 2026 Michel Haller | <a href="privacy.html">Datenschutz</a> | <a href="disclaimer.html">Haftungsausschluss</a>
+		</div>
+	</footer>
+
+	<script src="../js/lang.js"></script>
+
+</body>
+</html>

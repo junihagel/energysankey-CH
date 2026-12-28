@@ -241,20 +241,20 @@ function draw(year) {
     .attr("class", "sankey-title")
     .attr("x", width / 2)
     .attr("y", 20)
-    .text(`Energy Flows of Switzerland in TWh/a – Year ${year}`);
+    .text(`${t("Energy Flows of Switzerland in TWh/a – Year")} ${year}`);
 
     // ===== Import and Export Labels=====
   svg.append("text")
     .attr("class", "export-import")
     .attr("x", 5)
     .attr("y", 20)
-    .text(`Import`);
+    .text(t("Import"));
 
   svg.append("text")
     .attr("class", "export-import")
     .attr("x", width - 48)
     .attr("y", 20)
-    .text(`Export`);
+    .text(t("Export"));
 
   // ===== Group for Sankey (shifted down) =====
   const sankeyGroup = svg.append("g")
@@ -325,7 +325,7 @@ function draw(year) {
       if (!showValues) {
         tooltip
           .style("opacity", 0.9)
-          .html(d.value.toLocaleString())
+          .html(d.value.toLocaleString(language.locale))
           .style("left", (event.pageX + 10) + "px")
           .style("top", (event.pageY + 10) + "px");
       }
@@ -351,7 +351,7 @@ function draw(year) {
     .attr("y", d => (d.y0 + d.y1) / 2)
     .attr("dy", "0.35em")
     .attr("text-anchor", "middle")
-    .text(d => d.value.toLocaleString())
+    .text(d => d.value.toLocaleString(language.locale))
     .style("font-size", "12px")
     .style("fill", "#333")
     .style("pointer-events", "none")
@@ -375,7 +375,7 @@ function draw(year) {
     .attr("y", d => (d.y0 + d.y1) / 2)
     .attr("dy", "0.35em")
     .attr("text-anchor", d => d.x0 < width / 2 ? "start" : "end")
-    .text(d => d.name);
+    .text(d => t(d.name));
 
  
 
@@ -470,7 +470,7 @@ document.addEventListener("keydown", function(event) {
     if (playInterval) {
         clearInterval(playInterval);
         playInterval = null;
-        playButton.text("Play");
+        playButton.text(t("Play"));
     }
 
     const currentIndex = years.indexOf(+yearSelect.property("value"));
@@ -497,10 +497,10 @@ playButton.on("click", () => {
     // Stoppen, wenn schon läuft
     clearInterval(playInterval);
     playInterval = null;
-    playButton.text("Play");
+    playButton.text(t("Play"));
   } else {
     // Starten
-    playButton.text("Pause");
+    playButton.text(t("Pause"));
     currentYearIndex = 0; // von vorne
     playInterval = setInterval(() => {
       const year = years[currentYearIndex];
@@ -513,7 +513,7 @@ playButton.on("click", () => {
       if (currentYearIndex >= years.length) {
         clearInterval(playInterval);
         playInterval = null;
-        playButton.text("Play");
+        playButton.text(t("Play"));
         currentYearIndex--;
       }
     }, 500); // Halbsekunde
@@ -523,13 +523,30 @@ playButton.on("click", () => {
 // event listener for redraw after netImportExportChange
 d3.select("#netImportExport")
   .on("change", () => {
-    draw(years[currentYearIndex]);   
+    draw(+yearSelect.property("value"));   
   });
 
 /*******************************************************
  * 10) D3 Line Chart and Update of Line Chart
  *******************************************************/
  
+// Checkboxes for selecting the lines
+linkGroups.forEach(group => {
+  const box = d3.select("#linkGroups").append("div").attr("class", "group");
+  box.append("button").attr("class", "group-title").text(t(group.title));
+
+  const labels = box.append("div").attr("class", "group-content")
+    .selectAll("label")
+    .data(group.keys.map(key => linkDefs.find(d => d.key === key)))
+    .join("label");
+
+  labels.append("input")
+    .attr("type", "checkbox")
+    .attr("value", d => d.key)
+    .property("checked", d => defaultLinks.includes(d.key));
+  labels.append("span").text(d => ` ${linkLabel(d)}`);
+});
+
 // Dimensions and margins
 const margin = { top: 30, right: 80, bottom: 50, left: 60 };
 const lchartwidth = WIDTH - margin.left - margin.right;
@@ -568,7 +585,7 @@ svgLine.append("g")
   .attr("y", 45)
   .attr("fill", "black")
   .attr("text-anchor", "middle")
-  .text("Year");
+  .text(t("Year"));
 
 svgLine.append("g")
   .attr("class", "y-axis")
@@ -579,7 +596,7 @@ svgLine.append("g")
   .attr("y", -40)
   .attr("fill", "black")
   .attr("text-anchor", "middle")
-  .text("TWh/year");
+  .text(t("TWh/year"));
   
   // copyright information
   svgLine.append("text")
@@ -717,7 +734,7 @@ function updateChart() {
 		const last = d.stacked[d.stacked.length - 1];
 		return yScale((last.y0 + last.y1) / 2); // Mitte der Fläche
 	  })
-	  .text(d => d.label)
+	  .text(linkLabel)
 	  .attr("fill", "#555")             // dunkelgrau
 	  .attr("font-weight", "bold")
 	  .attr("font-size", "14px")
@@ -767,8 +784,17 @@ const legend = svgLine.append("g")
   .attr("class", "legend")
   .attr("transform", `translate(${lchartwidth - 120}, 0)`);
 
+// Width of a legend text in px (also works while the tab is hidden)
+const legendFont = document.createElement("canvas").getContext("2d");
+legendFont.font = `14px ${getComputedStyle(document.body).fontFamily}`;
+
 // Define the legend update function
 function updateLegend(filteredData) {
+  // Move the legend to the left if a long label would be cut off
+  const textWidth = d3.max(filteredData, d => legendFont.measureText(linkLabel(d)).width) ?? 0;
+  const legendX = Math.min(lchartwidth - 120, lchartwidth + margin.right - 24 - textWidth - 8);
+  legend.attr("transform", `translate(${legendX}, 0)`);
+
   const legendItems = legend.selectAll(".legend-item")
     .data(filteredData, d => d.key);
 
@@ -785,14 +811,14 @@ function updateLegend(filteredData) {
   itemsEnter.append("text")
     .attr("x", 24)
     .attr("y", 14)
-    .text(d => d.label)
+    .text(linkLabel)
     .style("font-size", "14px");
 
   legendItems.select("rect")
     .attr("fill", d => color(d.key));
 
   legendItems.select("text")
-    .text(d => d.label);
+    .text(linkLabel);
 
   legendItems.exit().remove();
 }
@@ -917,6 +943,56 @@ document.getElementById("saveSankeySVG").addEventListener("click", function() {
       fitGraphToWindow("lineChart");
     });
   });
+
+/* =========================================================
+   12) KEEP SETTINGS WHEN SWITCHING THE LANGUAGE
+   js/lang.js adds settingsQuery() to the DE | EN links,
+   the other page then applies it with restoreSettings().
+   ========================================================= */
+function settingsQuery() {
+  const lines = Array.from(document.querySelectorAll("#linkGroups input:checked"), cb => cb.value);
+  const open = Array.from(document.querySelectorAll("#linkGroups .group"))
+    .flatMap((group, i) => group.classList.contains("active") ? [i] : []);
+
+  const settings = new URLSearchParams({
+    year: yearSelect.property("value"),
+    lines: lines.join("."),
+    open: open.join(".")
+  });
+  if (showValues) settings.set("values", "1");
+  if (document.getElementById("netImportExport").checked) settings.set("net", "1");
+  if (stackedMode) settings.set("stacked", "1");
+
+  return `?${settings}`;
+}
+
+function restoreSettings() {
+  const settings = new URLSearchParams(window.location.search);
+  if (!settings.has("year") || !settings.has("lines")) return;
+
+  // Sankey
+  const year = +settings.get("year");
+  if (years.includes(year)) yearSelect.property("value", year);
+  showValues = settings.has("values");
+  document.getElementById("showValuesCheckbox").checked = showValues;
+  document.getElementById("netImportExport").checked = settings.has("net");
+  draw(+yearSelect.property("value"));
+
+  // Line plots
+  const lines = settings.get("lines").split(".");
+  document.querySelectorAll("#linkGroups input").forEach(cb => { cb.checked = lines.includes(cb.value); });
+  const open = (settings.get("open") ?? "").split(".");
+  document.querySelectorAll("#linkGroups .group").forEach((group, i) =>
+    group.classList.toggle("active", open.includes(String(i))));
+  stackedMode = settings.has("stacked");
+  document.getElementById("stackedCheckbox").checked = stackedMode;
+  updateChart();
+
+  // Remove the settings from the address, they only apply to this page view
+  history.replaceState(null, "", window.location.pathname + window.location.hash);
+}
+
+restoreSettings();
 
 // Open the tab given in the address once everything is set up
 activateTabFromHash();

@@ -209,3 +209,22 @@ const linkDefs = [
   { source: "Electricity", target: "Mobility", key: "ElectricityToMobility", label: "Electricity → Mobility", values: ElectricityToMobility },
   { source: "Electricity", target: "Electr. Export", key: "ElectricityToExport", label: "Electricity → Export", values: ElectricityToExport }
 ];
+
+/* =========================================================
+   5) GROUPS OF CHECKBOXES FOR THE LINE PLOTS
+   A new flow needs an entry in linkDefs and its key in a group here.
+   ========================================================= */
+const linkGroups = [
+  { title: "Fuels → Boilers", keys: ["OilToBoilers", "NaturalGasToBoilers", "NaturalGasToCHP", "WoodToBoilers"] },
+  { title: "Waste", keys: ["WasteToKVA"] },
+  { title: "Ambient / Solar Thermal", keys: ["AmbientToHeatPumps", "SolarThermalToHeat"] },
+  { title: "KVA & District Heat", keys: ["KVAToDistrictHeat", "KVAToElectricity", "KVAToLoss", "WoodToDistrictHeat", "HPTtoDistrictHeat", "GasToDistrictHeat", "PowerPlantToDistrictHeat", "DistrictHeatToHeat"] },
+  { title: "Electricity Generation", keys: ["HydroRiverToElectricity", "HydroDamsToElectricity", "UraniumToPowerPlant", "PowerPlantToElectricity", "PowerPlantToLoss", "WindToElectricity", "SolarToElectricity", "ImportToElectricity"] },
+  { title: "Mobility", keys: ["GasolineToMobility", "DieselToMobility", "JetToMobility", "MobilityToRoad", "MobilityToRail", "MobilityToAviation"] },
+  { title: "Conversions", keys: ["BoilersToHeat", "CHPToHeat", "HPToHeat", "CHPToElectricity"] },
+  { title: "Heat Outputs", keys: ["HeatToSpace", "HeatToWater", "HeatToIndHeat"] },
+  { title: "Electricity Usage", keys: ["ElectricityToHouseholds", "ElectricityToIndustry", "ElectricityToServices", "ElectricityToLoss", "ElectricityToHP", "ElectricityToHeat", "ElectricityToMobility", "ElectricityToExport"] }
+];
+
+// Flows shown when the page opens
+const defaultLinks = ["OilToBoilers", "NaturalGasToBoilers"];
