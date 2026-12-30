@@ -180,14 +180,17 @@ function fitGraphToWindow(svgId) {
     const availableWidth = svgElement.parentElement.clientWidth;
 
     // Available height from graph position to bottom of viewport
-    // (measured from the top of the page, so the scroll position does not matter)
-    const graphTop = svgElement.getBoundingClientRect().top + window.scrollY;
+    // (measured from the top of the page, so the scroll position does not matter).
+    // window.innerHeight and window.scrollY must not be used here: in Safari on iOS
+    // they change while zooming with two fingers, which would shrink the graph again.
+    const page = document.documentElement;
+    const graphTop = svgElement.getBoundingClientRect().top - page.getBoundingClientRect().top;
 
     // Use all remaining visible browser height.
     // Footer is deliberately not considered.
     // The line chart keeps a minimum height when many flow groups are open.
     const minHeight = svgId === "lineChart" ? 300 * originalHeight / HEIGHT : 0;
-    const availableHeight = Math.max(minHeight, window.innerHeight - graphTop - 10);
+    const availableHeight = Math.max(minHeight, page.clientHeight - graphTop - 10);
 
     if (availableWidth <= 0 || availableHeight <= 0) return;
 
