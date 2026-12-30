@@ -33,7 +33,7 @@ const TEXTS = {
     "Boilers": "Heizkessel",
     "KVA": "KVA",
     "CHP": "WKK",
-    "Power Plant": "Kernkraftwerke",
+    "Nuclear Plant": "Kernkraftwerke",
     "Electricity": "Elektrizität",
     "Heat Pumps": "Wärmepumpen",
     "Mobility": "Mobilität",

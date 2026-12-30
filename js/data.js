@@ -36,8 +36,8 @@ const nodes = [
   { name: "KVA",     color: "#d62728", linkColor: "rgba(214, 39, 40, 0.45)" , xshift: 60}, // rot → heller
   { name: "CHP",     color: "#d62728", linkColor: "rgba(214, 39, 40, 0.45)" , xshift: 60}, // rot → heller
 
-  // Power Plant & Electricity – blau
-  { name: "Power Plant", color: "#1f77b4", linkColor: "rgba(31, 119, 180, 0.45)" , xshift: 0}, // blau → heller
+  // Nuclear Plant & Electricity – blau
+  { name: "Nuclear Plant", color: "#1f77b4", linkColor: "rgba(31, 119, 180, 0.45)" , xshift: 0}, // blau → heller
   { name: "Electricity", color: "#1f77b4", linkColor: "rgba(31, 119, 180, 0.45)" , xshift: 20}, // blau → heller
 
   // Heat pump & mobility
@@ -167,15 +167,15 @@ const linkDefs = [
   { source: "Wood", target: "District Heat", key: "WoodToDistrictHeat", label: "Wood → District Heat", values: WoodToDistrictHeat },
   { source: "Heat Pumps", target: "District Heat", key: "HPTtoDistrictHeat", label: "Heat Pumps → District Heat", values: HPTtoDistrictHeat },
   { source: "Natural Gas", target: "District Heat", key: "GasToDistrictHeat", label: "Gas → District Heat", values: GasToDistrictHeat },
-  { source: "Power Plant", target: "District Heat", key: "PowerPlantToDistrictHeat", label: "Power Plant → District Heat", values: PowerPlantToDistrictHeat },
+  { source: "Nuclear Plant", target: "District Heat", key: "PowerPlantToDistrictHeat", label: "Nuclear Plant → District Heat", values: PowerPlantToDistrictHeat },
   { source: "District Heat", target: "Heat", key: "DistrictHeatToHeat", label: "District Heat → Heat", values: DistrictHeatToHeat },
 
   // Electricity generation
   { source: "Hydro River", target: "Electricity", key: "HydroRiverToElectricity", label: "Hydro River → Electricity", values: HydroRiverToElectricity },
   { source: "Hydro Dams", target: "Electricity", key: "HydroDamsToElectricity", label: "Hydro Dams → Electricity", values: HydroDamsToElectricity },
-  { source: "Uranium", target: "Power Plant", key: "UraniumToPowerPlant", label: "Uranium → Power Plant", values: UraniumToPowerPlant },
-  { source: "Power Plant", target: "Electricity", key: "PowerPlantToElectricity", label: "Power Plant → Electricity", values: PowerPlantToElectricity },
-  { source: "Power Plant", target: "Loss", key: "PowerPlantToLoss", label: "Power Plant → Loss", values: PowerPlantToLoss },
+  { source: "Uranium", target: "Nuclear Plant", key: "UraniumToPowerPlant", label: "Uranium → Nuclear Plant", values: UraniumToPowerPlant },
+  { source: "Nuclear Plant", target: "Electricity", key: "PowerPlantToElectricity", label: "Nuclear Plant → Electricity", values: PowerPlantToElectricity },
+  { source: "Nuclear Plant", target: "Loss", key: "PowerPlantToLoss", label: "Nuclear Plant → Loss", values: PowerPlantToLoss },
   { source: "Wind", target: "Electricity", key: "WindToElectricity", label: "Wind → Electricity", values: WindToElectricity },
   { source: "Photovoltaic", target: "Electricity", key: "SolarToElectricity", label: "Photovoltaic → Electricity", values: SolarToElectricity },
   { source: "Electr. Import", target: "Electricity", key: "ImportToElectricity", label: "Import → Electricity", values: ImportToElectricity },
