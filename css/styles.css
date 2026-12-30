@@ -160,6 +160,7 @@
 		  border: 1px solid #aaa;
 		  border-radius: 4px;
 		  pointer-events: none;
+		  white-space: nowrap;
 		  opacity: 0;
 		  font-size: 12px;
 		  font-family: Arial, sans-serif;

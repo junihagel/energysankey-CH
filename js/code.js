@@ -109,6 +109,7 @@ const svg = d3.select("#sankeyChart");
 const width = +svg.attr("width");
 const height = +svg.attr("height");
 const tooltip = d3.select("#tooltip");
+document.body.append(tooltip.node()); // used by both tabs, so it must not be inside one of them
 
 const sankey = d3.sankey()
   .nodeId(d => d.name)
@@ -173,7 +174,7 @@ function fitGraphToWindow(svgId) {
 
     // Original SVG dimensions
     const originalWidth = WIDTH;
-    const originalHeight = HEIGHT;
+    const originalHeight = svgElement.viewBox.baseVal.height; // taller with a long legend
 
     // Available width of the actual page content
     const availableWidth = svgElement.parentElement.clientWidth;
@@ -185,7 +186,7 @@ function fitGraphToWindow(svgId) {
     // Use all remaining visible browser height.
     // Footer is deliberately not considered.
     // The line chart keeps a minimum height when many flow groups are open.
-    const minHeight = svgId === "lineChart" ? 300 : 0;
+    const minHeight = svgId === "lineChart" ? 300 * originalHeight / HEIGHT : 0;
     const availableHeight = Math.max(minHeight, window.innerHeight - graphTop - 10);
 
     if (availableWidth <= 0 || availableHeight <= 0) return;
@@ -608,6 +609,7 @@ svgRoot
 
 const svgLine = svgRoot
   .append("g")
+  .attr("class", "plot")
   .attr("transform", `translate(${margin.left},${margin.top})`);
 
 // Scales
@@ -638,6 +640,7 @@ svgLine.append("g")
   .attr("class", "y-axis")
   .call(yAxis)
   .append("text")
+  .attr("class", "y-axis-title")
   .attr("transform", "rotate(-90)")
   .attr("x", -lchartheight / 2)
   .attr("y", -40)
@@ -653,8 +656,32 @@ svgLine.append("g")
   .attr("text-anchor", "end")
   .text("(c) by Michel Haller");
 
-// Color scale
-const color = d3.scaleOrdinal(d3.schemeCategory10);
+// Line styles: every selected flow gets its own one. The first 10 are solid
+// lines, the following ones use other shades together with a dash pattern.
+const lineStyles = [
+  { shade: c => c, dash: "none" },
+  { shade: c => d3.color(c).darker(1.3).formatHex(), dash: "8 4" },
+  { shade: c => d3.color(d3.interpolateRgb(c, "white")(0.4)).formatHex(), dash: "3 3" },
+  { shade: c => d3.color(c).darker(2.4).formatHex(), dash: "12 4 3 4" },
+  { shade: c => d3.color(c).darker(0.6).formatHex(), dash: "18 6" }
+].flatMap(({ shade, dash }) => d3.schemeCategory10.map(c => ({ color: shade(c), dash })));
+
+// A flow keeps its style while it is selected, afterwards the style is free again
+const styleOfFlow = new Map();
+
+function assignLineStyles(keys) {
+  Array.from(styleOfFlow.keys())
+    .filter(key => !keys.includes(key))
+    .forEach(key => styleOfFlow.delete(key));
+
+  keys.filter(key => !styleOfFlow.has(key)).forEach(key => {
+    const used = new Set(styleOfFlow.values());
+    styleOfFlow.set(key, lineStyles.find(style => !used.has(style)) ?? lineStyles[0]);
+  });
+}
+
+const color = key => styleOfFlow.get(key).color;
+const dash = key => styleOfFlow.get(key).dash;
 
 // Line generator
 const line = d3.line()
@@ -674,6 +701,31 @@ let stackedMode = false;
 
 
 
+// ===== Legend: inside the plot for a few flows, two columns above it for more =====
+const legendTopFrom = 5;      // number of flows from which the legend is above the plot
+const legendRowHeight = 22;
+const legendColumnGap = 30;
+const legendTextX = 42;       // text starts to the right of the line sample
+const minPlotHeight = 400;    // below this the chart gets taller instead
+
+// Makes room for the legend above the plot
+function layoutLineChart(flowCount) {
+  const legendHeight = flowCount >= legendTopFrom
+    ? Math.ceil(flowCount / 2) * legendRowHeight
+    : 0;
+  const plotHeight = Math.max(minPlotHeight, lchartheight - legendHeight);
+
+  svgRoot.attr("viewBox", `0 0 ${WIDTH} ${margin.top + legendHeight + plotHeight + margin.bottom}`);
+  yScale.range([plotHeight, 0]);
+
+  // Same duration as the lines, so that everything moves together
+  const move = selection => selection.transition().duration(500);
+  move(svgLine).attr("transform", `translate(${margin.left},${margin.top + legendHeight})`);
+  move(svgLine.select(".x-axis")).attr("transform", `translate(0, ${plotHeight})`);
+  move(svgLine.select(".y-axis-title")).attr("x", -plotHeight / 2);
+  move(svgLine.select(".copyright")).attr("y", plotHeight + 40);
+}
+
 // Update function
 function updateChart() {
 
@@ -685,6 +737,8 @@ function updateChart() {
   ).map(cb => cb.value);
 
   const filteredData = linkDefs.filter(d => checked.includes(d.key));
+  layoutLineChart(filteredData.length);
+  assignLineStyles(filteredData.map(d => d.key));
 
   // ----------------------------------
   // 2) Daten vorbereiten
@@ -701,6 +755,12 @@ function updateChart() {
     : d3.max(plotData, d => d3.max(d.values));
 
   yScale.domain([0, maxY * 1.1]);
+
+  hideLineValue();
+  hoverLines = plotData.map(d => ({
+    link: d,
+    heights: stackedMode ? d.stacked.map(v => v.y1) : d.values
+  }));
 
   svgLine.select(".y-axis")
     .transition()
@@ -749,6 +809,7 @@ function updateChart() {
     .append("path")
     .attr("class", "line")
     .merge(lines)
+    .attr("stroke-dasharray", d => dash(d.key))
     .transition()
     .duration(500)
     .attr("fill", "none")
@@ -804,6 +865,70 @@ function updateChart() {
 }
 
 
+// ===== Mouse-over: year and value of the nearest line =====
+let hoverLines = [];          // drawn lines with their height per year, set by updateChart
+const hoverDistance = 25;     // largest distance to a line, in units of the viewBox
+
+const hoverPoint = svgLine.append("circle")
+  .attr("r", 5)
+  .attr("stroke", "white")
+  .attr("stroke-width", 1.5)
+  .attr("pointer-events", "none")
+  .attr("display", "none");
+
+function hideLineValue() {
+  hoverPoint.attr("display", "none");
+  tooltip.style("opacity", 0);
+}
+
+function showLineValue(event) {
+  const [x, y] = d3.pointer(event, svgLine.node());
+  const position = Math.max(0, Math.min(years.length - 1, xScale.invert(x) - years[0]));
+  const left = Math.floor(position);
+  const right = Math.min(left + 1, years.length - 1);
+
+  // Vertical distance to the line at the mouse position, also between two years
+  const distance = ({ heights }) =>
+    Math.abs(yScale(heights[left] + (heights[right] - heights[left]) * (position - left)) - y);
+  const nearest = d3.least(hoverLines, distance);
+
+  const besidePlot = x < -hoverDistance || x > lchartwidth + hoverDistance;
+  if (!nearest || besidePlot || distance(nearest) > hoverDistance) {
+    hideLineValue();
+    return;
+  }
+
+  const i = Math.round(position);
+  const { link, heights } = nearest;
+  const twh = value => `${value.toLocaleString(language.locale, {
+    minimumFractionDigits: 2, maximumFractionDigits: 2 })} TWh`;
+
+  hoverPoint
+    .attr("display", null)
+    .attr("cx", xScale(years[i]))
+    .attr("cy", yScale(heights[i]))
+    .attr("fill", color(link.key));
+
+  tooltip.html(stackedMode
+    ? `<strong>${t("Year")} ${years[i]}</strong><br>${t("Total up to this line")}: <strong>${twh(heights[i])}</strong><br>${linkLabel(link)}: ${twh(link.values[i])}`
+    : `<strong>${t("Year")} ${years[i]}</strong><br>${linkLabel(link)}: <strong>${twh(heights[i])}</strong>`);
+
+  // To the left of the mouse if there is no room on the right
+  const width = tooltip.node().offsetWidth;
+  const fitsRight = event.clientX + 14 + width < document.documentElement.clientWidth;
+  tooltip
+    .style("left", `${Math.max(0, fitsRight ? event.pageX + 14 : event.pageX - 14 - width)}px`)
+    .style("top", `${event.pageY + 14}px`)
+    .style("opacity", 0.95);
+}
+
+svgRoot
+  .on("pointermove pointerdown", showLineValue)
+  .on("pointerleave", event => {
+    if (event.pointerType !== "touch") hideLineValue(); // after a tap the value stays visible
+  });
+
+
 // berechne stacked line plot werte
 function getStackedValues(data) {
 
@@ -827,9 +952,8 @@ function getStackedValues(data) {
 
 
 // Define the legend container
-const legend = svgLine.append("g")
-  .attr("class", "legend")
-  .attr("transform", `translate(${lchartwidth - 120}, 0)`);
+const legend = svgRoot.append("g")
+  .attr("class", "legend");
 
 // Width of a legend text in px (also works while the tab is hidden)
 const legendFont = document.createElement("canvas").getContext("2d");
@@ -837,37 +961,55 @@ legendFont.font = `14px ${getComputedStyle(document.body).fontFamily}`;
 
 // Define the legend update function
 function updateLegend(filteredData) {
-  // Move the legend to the left if a long label would be cut off
-  const textWidth = d3.max(filteredData, d => legendFont.measureText(linkLabel(d)).width) ?? 0;
-  const legendX = Math.min(lchartwidth - 120, lchartwidth + margin.right - 24 - textWidth - 8);
-  legend.attr("transform", `translate(${legendX}, 0)`);
+  const above = filteredData.length >= legendTopFrom;
+  const rows = Math.ceil(filteredData.length / 2);
+
+  // Inside the plot: move the legend to the left if a long label would be cut off
+  const widestText = data => d3.max(data, d => legendFont.measureText(linkLabel(d)).width) ?? 0;
+  const textWidth = widestText(filteredData);
+  const legendX = Math.min(lchartwidth - 120, lchartwidth + margin.right - legendTextX - textWidth - 8);
+
+  // Above the plot: columns as wide as their texts, ending at the right edge of the plot
+  const secondColumnX = legendTextX + widestText(filteredData.slice(0, rows)) + legendColumnGap;
+  const aboveWidth = secondColumnX + legendTextX + widestText(filteredData.slice(rows));
+
+  legend.attr("transform", above
+    ? `translate(${margin.left + lchartwidth - aboveWidth}, 12)`
+    : `translate(${margin.left + legendX}, ${margin.top})`);
 
   const legendItems = legend.selectAll(".legend-item")
     .data(filteredData, d => d.key);
 
   const itemsEnter = legendItems.enter()
     .append("g")
-    .attr("class", "legend-item")
-    .attr("transform", (d, i) => `translate(0, ${i * 25})`);
+    .attr("class", "legend-item");
 
-  itemsEnter.append("rect")
-    .attr("width", 18)
-    .attr("height", 18)
-    .attr("fill", d => color(d.key));
+  itemsEnter.append("line")
+    .attr("x2", 34)
+    .attr("y1", 9)
+    .attr("y2", 9)
+    .attr("stroke-width", 4);
 
   itemsEnter.append("text")
-    .attr("x", 24)
+    .attr("x", legendTextX)
     .attr("y", 14)
     .text(linkLabel)
     .style("font-size", "14px");
-
-  legendItems.select("rect")
-    .attr("fill", d => color(d.key));
 
   legendItems.select("text")
     .text(linkLabel);
 
   legendItems.exit().remove();
+
+  // Place all items again, so that no gaps remain after deselecting flows
+  const items = itemsEnter.merge(legendItems);
+  items.select("line")
+    .attr("stroke", d => color(d.key))
+    .attr("stroke-dasharray", d => dash(d.key));
+  items
+    .attr("transform", (d, i) => above
+      ? `translate(${i < rows ? 0 : secondColumnX}, ${(i % rows) * legendRowHeight})`
+      : `translate(0, ${i * 25})`);
 }
 
 

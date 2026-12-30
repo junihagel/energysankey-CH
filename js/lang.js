@@ -66,6 +66,7 @@ const TEXTS = {
     "Export": "Export",
     "Year": "Jahr",
     "TWh/year": "TWh/Jahr",
+    "Total up to this line": "Total bis zu dieser Linie",
     "Play": "Abspielen",
     "Pause": "Pause"
   }
