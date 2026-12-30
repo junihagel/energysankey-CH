@@ -203,12 +203,64 @@ function fitGraphToWindow(svgId) {
     svgElement.style.maxWidth = "none";
     svgElement.style.maxHeight = "none";
     svgElement.style.margin = "0";
+
+    alignLangSwitch(svgElement);
+}
+
+// Language switch in the top bar: ends where the visible graph ends,
+// as far as the tabs next to it leave room
+function alignLangSwitch(svgElement) {
+    const langSwitch = document.querySelector(".topbar .lang-switch");
+    const tabs = document.querySelector(".topbar .tabs");
+    if (!langSwitch || !tabs) return;
+
+    langSwitch.style.marginRight = "0";
+    const switchBox = langSwitch.getBoundingClientRect();
+    const tabsBox = tabs.getBoundingClientRect();
+
+    // On narrow screens the switch wraps to its own row and stays at the right
+    const sameRow = switchBox.top < tabsBox.bottom;
+    const room = sameRow ? switchBox.left - tabsBox.right - 24 : 0;
+    const shift = switchBox.right - svgElement.getBoundingClientRect().right;
+    langSwitch.style.marginRight = `${Math.max(0, Math.min(shift, room))}px`;
 }
 
 
 svg
   .attr("viewBox", `0 0 ${WIDTH} ${HEIGHT}`)
   .attr("preserveAspectRatio", "xMidYMid meet");
+
+// ===== Fixed scale: 1 TWh has the same thickness in every year =====
+function layoutSankey(links, layoutHeight) {
+  sankey.extent([[0, 0], [WIDTH, layoutHeight]]);
+  return sankey({
+    nodes: nodes.map(d => ({ ...d })),
+    links: links.map(d => ({ ...d }))
+  });
+}
+
+// Height that the tallest column needs at the given scale (pixels per TWh)
+function heightForScale(graph, scale) {
+  return d3.max(
+    d3.groups(graph.nodes, n => n.layer),
+    ([, column]) => scale * d3.sum(column, n => n.value) + (column.length - 1) * sankey.nodePadding()
+  );
+}
+
+// Pixels per TWh of the year that needs the most space, i.e. the one with the
+// largest sum of inputs. Always with gross import / export, so that the net
+// mode keeps the same scale. Calculated once from the data.
+let fixedScale = null;
+
+function getFixedScale(fullHeight) {
+  if (fixedScale === null) {
+    fixedScale = d3.min(years, year => {
+      const link = d3.greatest(layoutSankey(linksForYear(year), fullHeight).links, d => d.value);
+      return link.width / link.value;
+    });
+  }
+  return fixedScale;
+}
 
 function draw(year) {
 
@@ -260,10 +312,6 @@ function draw(year) {
   const sankeyGroup = svg.append("g")
     .attr("transform", `translate(0, ${titleHeight})`);
 
-  sankey
-    .extent([[0, 0], [width, sankeyHeight]]);
-
-
   let links = linksForYear(year);
 
   if (netMode) {
@@ -271,10 +319,9 @@ function draw(year) {
   }
 
   
-  const graph = sankey({
-    nodes: nodes.map(d => ({ ...d })),
-    links: links
-  });
+  // Other years are less tall than the available height, aligned at the top
+  const scale = getFixedScale(sankeyHeight);
+  const graph = layoutSankey(links, heightForScale(layoutSankey(links, sankeyHeight), scale));
 
   // Verschiebung von Knoten:
   graph.nodes.forEach(n => {
